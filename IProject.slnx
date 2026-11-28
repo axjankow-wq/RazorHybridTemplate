@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="IProject.Shared/IProject.Shared.csproj" />
+  <Project Path="IProject.Web/IProject.Web.csproj" />
+  <Project Path="IProject.Maui/IProject.Maui.csproj" />
+</Solution>

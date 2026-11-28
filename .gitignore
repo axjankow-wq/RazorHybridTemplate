@@ -1,0 +1,75 @@
+# ---------------------------------------------------------------------------
+# Build output
+# ---------------------------------------------------------------------------
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+artifacts/
+*.binlog
+*.tlog
+
+# ---------------------------------------------------------------------------
+# .NET / MSBuild
+# ---------------------------------------------------------------------------
+*.user
+*.suo
+*.userprefs
+*.cache
+*.nupkg
+.nuget/
+packages/
+.vs/
+*.sln.docstates
+TestResults/
+
+# ---------------------------------------------------------------------------
+# MAUI / mobile build output
+# ---------------------------------------------------------------------------
+*.apk
+*.aab
+*.ipa
+*.app
+*.msix
+*.msixupload
+*.appx
+*.appxbundle
+*.appxupload
+*.keystore
+*.mobileprovision
+*.p12
+AppPackages/
+Publish/
+[Pp]ublish/
+
+# ---------------------------------------------------------------------------
+# IDE
+# ---------------------------------------------------------------------------
+.idea/
+*.sln.DotSettings.user
+*.DotSettings.user
+
+# VS Code: ignore local state, keep shared run/debug config
+.vscode/*
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# ---------------------------------------------------------------------------
+# OS
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------------------------------------------------------------------------
+# Scratch / diagnostic files
+# ---------------------------------------------------------------------------
+*.tmp
+screen.png
+window.png
+*-screen.png
+capture.ps1
+analyze.ps1
+verify.ps1

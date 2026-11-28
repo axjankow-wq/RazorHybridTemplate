@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <!-- CS0168/CS1998/CS0649 match the Radzen Studio code-generation style used in IProject.Shared -->
+    <NoWarn>CS0168,CS1998,CS0649</NoWarn>
+    <NuGetAuditMode>direct</NuGetAuditMode>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>IProject</RootNamespace>
+    <AssemblyName>IProject.Web</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Keep this version identical to IProject.Shared / IProject.Maui -->
+    <PackageReference Include="Radzen.Blazor" Version="13.4.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- All UI lives here; this project is only the browser host -->
+    <ProjectReference Include="..\IProject.Shared\IProject.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

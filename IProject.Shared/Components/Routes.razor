@@ -1,0 +1,10 @@
+@namespace IProject.Components
+@using IProject.Components.Pages
+<Router AppAssembly="@typeof(Routes).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData" DefaultLayout="@typeof(Layout.MainLayout)" />
+    </Found>
+    <NotFound>
+        <NotFound />
+    </NotFound>
+</Router>

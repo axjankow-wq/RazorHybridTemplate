@@ -1,0 +1,34 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "IProject.Web (Blazor Server)",
+      "type": "netcoredbg",
+      "request": "launch",
+      "preLaunchTask": "build-web",
+      "program": "${workspaceFolder}/IProject.Web/bin/Debug/net11.0/IProject.Web.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/IProject.Web",
+      "stopAtEntry": false,
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    },
+    {
+      "name": "IProject.Maui (Windows)",
+      "type": "netcoredbg",
+      "request": "launch",
+      "preLaunchTask": "build-maui-windows",
+      "program": "${workspaceFolder}/IProject.Maui/bin/Debug/net11.0-windows10.0.19041.0/win-x64/IProject.Maui.exe",
+      "args": [],
+      "cwd": "${workspaceFolder}/IProject.Maui",
+      "stopAtEntry": false
+    },
+    {
+      "name": ".NET Core Attach (netcoredbg)",
+      "type": "netcoredbg",
+      "request": "attach",
+      "processId": "${command:pickProcess}"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!--
+    IProject.Shared - the single source of truth for the application UI.
+
+    Both hosts reference this project:
+      IProject.Web   (Blazor Server / browser)
+      IProject.Maui  (MAUI Blazor Hybrid / Windows, Android, iOS, Mac Catalyst)
+
+    Because this is a real ProjectReference (not a file copy), anything that only
+    works on the server - HttpContext, IHttpContextAccessor, @rendermode
+    InteractiveServer - fails to compile here instead of crashing on a device.
+
+    RootNamespace is IProject so that Components/Layout/MainLayout.razor resolves to
+    namespace IProject.Components.Layout, matching the historical namespace.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>IProject</RootNamespace>
+    <AssemblyName>IProject.Shared</AssemblyName>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Matches the historical Radzen Studio setting: injected services are assigned in code-behind -->
+    <Nullable>disable</Nullable>
+    <NoWarn>CS0168,CS1998,CS0649</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      Single pinned version for the whole solution. Keeping the literal identical in
+      IProject.Web and IProject.Maui avoids a restore resolving two different builds.
+    -->
+    <PackageReference Include="Radzen.Blazor" Version="13.4.0" />
+  </ItemGroup>
+
+</Project>
