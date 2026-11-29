@@ -1,0 +1,112 @@
+@namespace IProject.Components.Shared
+@implements IDisposable
+@* Reusable clock widget with three display styles: Analog, Digital, and Compact.
+   Requires an interactive render mode on the host page/layout for the timer to tick. *@
+
+@if (DisplayStyle == ClockStyle.Analog)
+{
+    @* Width and height in px must be set in Style: RadzenRadialGauge Width/Height are not
+       [Parameter], so omitting explicit pixel sizes can measure as 0x0 and stay hidden.
+       Do not add max-width: 100% because the SVG has no viewBox and draws from the measured
+       box center; shrinking the box with CSS shifts the coordinate origin off center. *@
+    <RadzenRadialGauge Style="display: block; width: 240px; height: 240px; margin: 0 auto;">
+        @* Radzen converts angles via toRadian(angle - 90), so StartAngle=0 is 12 o'clock.
+           Use24Hour uses a full 24-hour dial (one revolution per day, ticks 1-24), otherwise
+           a 12-hour dial (ticks 1-12). *@
+        <RadzenRadialGaugeScale Min="0" Max="@(Use24Hour ? 24d : 12d)" Step="1" StartAngle="0" EndAngle="360"
+                                ShowFirstTick="false" TickLength="8" MinorTickLength="4">
+            @* Pointers do not have a Color parameter; use Fill for color and ShowValue="false" to hide labels. *@
+            <RadzenRadialGaugeScalePointer Value="@hourValue" Length="0.60" Radius="6" Width="5"
+                                           Fill="var(--rz-primary)" ShowValue="false" />
+            <RadzenRadialGaugeScalePointer Value="@minuteValue" Length="0.85" Radius="4" Width="4"
+                                           Fill="var(--rz-secondary)" ShowValue="false" />
+            @if (ShowSeconds)
+            {
+                <RadzenRadialGaugeScalePointer Value="@secondValue" Length="0.95" Radius="3" Width="2"
+                                               Fill="var(--rz-info)" ShowValue="false" />
+            }
+        </RadzenRadialGaugeScale>
+    </RadzenRadialGauge>
+}
+else if (DisplayStyle == ClockStyle.Digital)
+{
+    <RadzenCard Style="text-align: center; display: inline-block; min-width: 240px;">
+        <RadzenStack AlignItems="AlignItems.Center" Orientation="Orientation.Vertical" Gap="0.25rem">
+            <RadzenText TextStyle="TextStyle.H4" Style="font-variant-numeric: tabular-nums; margin: 0;">
+                @timeText
+            </RadzenText>
+            <RadzenText TextStyle="TextStyle.Caption" Style="margin: 0;">
+                @now.ToString("dddd, dd MMMM yyyy")
+            </RadzenText>
+        </RadzenStack>
+    </RadzenCard>
+}
+else
+{
+    <RadzenBadge Text="@timeText" IsPill="true" />
+}
+
+@code {
+    /// <summary>Display style: Digital, Analog or Compact. Named DisplayStyle (not Style) so
+    /// Radzen Studio renders it as an enum dropdown instead of the CSS style textbox.</summary>
+    [Parameter] public ClockStyle DisplayStyle { get; set; } = ClockStyle.Digital;
+    [Parameter] public bool Use24Hour { get; set; } = true;
+    [Parameter] public bool ShowSeconds { get; set; } = true;
+
+    private DateTime now = DateTime.Now;
+    private System.Threading.Timer _timer;
+    private volatile bool _disposed;
+
+    // 24-hour dial: hour hand completes one revolution per day (23:30 -> 23.5), ticks 1-24.
+    // 12-hour dial: hour hand completes one revolution per 12 hours (13:30 -> 1.5), ticks 1-12.
+    private double hourValue => Use24Hour
+        ? now.Hour + now.Minute / 60.0
+        : (now.Hour % 12) + now.Minute / 60.0;
+    // Minute and second hands advance 1 unit per 5 minutes/seconds on both dials (12 units = 60).
+    private double minuteValue => now.Minute / 5.0;
+    private double secondValue => now.Second / 5.0;
+
+    private string timeText =>
+        Use24Hour
+            ? now.ToString(ShowSeconds ? "HH:mm:ss" : "HH:mm")
+            : now.ToString(ShowSeconds ? "hh:mm:ss tt" : "hh:mm tt");
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        _timer = new System.Threading.Timer(_ => _ = TickAsync(), null,
+            TimeSpan.FromMilliseconds(1000), TimeSpan.FromMilliseconds(1000));
+    }
+
+    // Re-read the current time on every tick; otherwise StateHasChanged re-renders the same
+    // stale value and the clock appears frozen until the page is refreshed.
+    private async Task TickAsync()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        now = DateTime.Now;
+
+        try
+        {
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (ObjectDisposedException)
+        {
+            // Component was disposed when prerendering ended or during navigation; ignore tick.
+        }
+        catch (InvalidOperationException)
+        {
+            // Renderer was disposed (for example, the circuit disconnected).
+        }
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+        _timer?.Dispose();
+        _timer = null;
+    }
+}
